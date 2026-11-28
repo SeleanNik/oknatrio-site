@@ -5,16 +5,15 @@ DirectoryIndex index.html
 
 RewriteEngine On
 
-# ВРЕМЕННО: SSL-сертификата на хостинге пока нет, поэтому принудительный HTTPS ОТКЛЮЧЁН.
-# Когда сертификат будет установлен и https://oknatrio.ru откроется без ошибки, раскомментировать (убрать «# ») три блока ниже.
-# RewriteCond %{HTTPS} off
-# RewriteCond %{HTTP:X-Forwarded-Proto} !https
-# RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
-# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# HTTPS: сертификат установлен (действует до 15.06.2027), всё перенаправляется на https://oknatrio.ru
+RewriteCond %{HTTPS} off
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
+RewriteRule ^ https://oknatrio.ru%{REQUEST_URI} [L,R=301]
 
-# www -> без www (пока по http)
+# www -> без www (по https)
 RewriteCond %{HTTP_HOST} ^www\.oknatrio\.ru$ [NC]
-RewriteRule ^(.*)$ http://oknatrio.ru/$1 [L,R=301]
+RewriteRule ^(.*)$ https://oknatrio.ru/$1 [L,R=301]
 
 # ===== 301 со старого сайта (NetCat, *.php) на новые страницы. Список и пояснения: файл "redirects" =====
 RewriteRule ^index\.php$ / [L,R=301]
