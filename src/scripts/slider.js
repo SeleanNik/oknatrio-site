@@ -1,4 +1,5 @@
-// Галерея в карточке: если фото несколько, они плавно листаются (автоматически, по точкам и свайпом).
+// Галерея в карточке: если фото несколько, они листаются по точкам, стрелкам и свайпом.
+// Автолистание есть везде, кроме блоков «Наши работы» (.works, .objects): там фото переключает сам посетитель.
 // Разметка на сборке: контейнер с одним <img> и data-gallery='["url1","url2"]'. Здесь она «оживает».
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const timers = new WeakMap();
@@ -41,6 +42,7 @@ export function applyGallery(box, urls, alt) {
 
   // размеры стилей известны только у элемента в документе: клоны из rebuild() подключаются чуть позже
   const mount = () => {
+    const manual = !!box.closest('.works, .objects'); // «Наши работы»: без автолистания
     const abs = getComputedStyle(base).position === 'absolute';
     const bs = getComputedStyle(box);
     const fill = abs || bs.aspectRatio !== 'auto' || bs.position === 'absolute'; // контейнер с заданным размером: слайдер занимает его целиком
@@ -97,7 +99,7 @@ export function applyGallery(box, urls, alt) {
     if (im.complete && im.naturalWidth) return apply(n);
     im.addEventListener('load', () => { if (t === token) apply(n); }, { once: true });
   };
-  const start = () => { if (live() && !reduce && !timers.has(box)) timers.set(box, setInterval(() => show(cur + 1), 4500 + Math.random() * 800)); };
+  const start = () => { if (live() && !manual && !reduce && !timers.has(box)) timers.set(box, setInterval(() => show(cur + 1), 4500 + Math.random() * 800)); };
   prevBtn.addEventListener('click', () => { show(cur - 1); stop(box); start(); });
   nextBtn.addEventListener('click', () => { show(cur + 1); stop(box); start(); });
   dots.addEventListener('click', (e) => { const i = btns.indexOf(e.target.closest('button')); if (i >= 0) { show(i); stop(box); start(); } });
